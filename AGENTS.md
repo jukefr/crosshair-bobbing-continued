@@ -110,14 +110,14 @@ compatibility string written into the JAR's metadata).
 
 | Row | Loader | Minecraft | Java | Mixin level | Loader pin | Jar |
 |---|---|---|---|---|---|---|
-| `fabric-1_21_1` | Fabric | 1.21.1 | 21 | `JAVA_21` | loader 0.20.1, API 0.116.18+1.21.1 | `crosshair-bobbing-continued-fabric-1.0.0+mc1.21.1.jar` |
-| `fabric-1_21_11` | Fabric | 1.21.11 | 21 | `JAVA_21` | loader 0.20.1, API 0.141.6+1.21.11 | `crosshair-bobbing-continued-fabric-1.0.0+mc1.21.11.jar` |
-| `fabric-26_1_2` | Fabric | 26.1.2 | 25 | `JAVA_25` | loader 0.20.1, API 0.155.3+26.1.2 | `crosshair-bobbing-continued-fabric-1.0.0+mc26.1.2.jar` |
-| `fabric-26_3` | Fabric | 26.3 | 25 | `JAVA_25` | loader 0.20.1, API 0.166.2+26.3 | `crosshair-bobbing-continued-fabric-1.0.0+mc26.3.jar` |
-| `neoforge-1_21_1` | NeoForge | 1.21.1 | 21 | `JAVA_21` | NeoForge 21.1.268 | `crosshair-bobbing-continued-neoforge-1.0.0+mc1.21.1.jar` |
-| `neoforge-1_21_11` | NeoForge | 1.21.11 | 21 | `JAVA_21` | NeoForge 21.11.48 | `crosshair-bobbing-continued-neoforge-1.0.0+mc1.21.11.jar` |
-| `neoforge-26_1_2` | NeoForge | 26.1.2 | 25 | `JAVA_25` | NeoForge 26.1.2.130 | `crosshair-bobbing-continued-neoforge-1.0.0+mc26.1.2.jar` |
-| `neoforge-26_3` | NeoForge | 26.3 | 25 | `JAVA_25` | NeoForge 26.3.0.118 | `crosshair-bobbing-continued-neoforge-1.0.0+mc26.3.jar` |
+| `fabric-1_21_1` | Fabric | 1.21.1 | 21 | `JAVA_21` | loader 0.20.1, API 0.116.18+1.21.1 | `crosshair-bobbing-continued-fabric-1.1.0+mc1.21.1.jar` |
+| `fabric-1_21_11` | Fabric | 1.21.11 | 21 | `JAVA_21` | loader 0.20.1, API 0.141.6+1.21.11 | `crosshair-bobbing-continued-fabric-1.1.0+mc1.21.11.jar` |
+| `fabric-26_1_2` | Fabric | 26.1.2 | 25 | `JAVA_25` | loader 0.20.1, API 0.155.3+26.1.2 | `crosshair-bobbing-continued-fabric-1.1.0+mc26.1.2.jar` |
+| `fabric-26_3` | Fabric | 26.3 | 25 | `JAVA_25` | loader 0.20.1, API 0.166.2+26.3 | `crosshair-bobbing-continued-fabric-1.1.0+mc26.3.jar` |
+| `neoforge-1_21_1` | NeoForge | 1.21.1 | 21 | `JAVA_21` | NeoForge 21.1.268 | `crosshair-bobbing-continued-neoforge-1.1.0+mc1.21.1.jar` |
+| `neoforge-1_21_11` | NeoForge | 1.21.11 | 21 | `JAVA_21` | NeoForge 21.11.48 | `crosshair-bobbing-continued-neoforge-1.1.0+mc1.21.11.jar` |
+| `neoforge-26_1_2` | NeoForge | 26.1.2 | 25 | `JAVA_25` | NeoForge 26.1.2.130 | `crosshair-bobbing-continued-neoforge-1.1.0+mc26.1.2.jar` |
+| `neoforge-26_3` | NeoForge | 26.3 | 25 | `JAVA_25` | NeoForge 26.3.0.118 | `crosshair-bobbing-continued-neoforge-1.1.0+mc26.3.jar` |
 
 The jar names in a build directory carry the project version, so `1.0.1` produces
 `...-1.0.1+mc26.3.jar`. Every row was a branch before this matrix existed, so no row here is a
