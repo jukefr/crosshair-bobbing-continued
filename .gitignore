@@ -1,22 +1,33 @@
-#Gradle
+# Gradle
 .gradle/
-build/
-out/
-classes/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
 
-#IDEA
+# IDE
 .idea/
 *.iml
-*.ipr
-*.iws
-
-#vscode
-.settings/
 .vscode/
-bin/
-.classpath
-.project
+out/
 
-#fabric
+# Local server runs
 run/
+run-*/
+**/run/
+**/logs/
+**/crash-reports/
+**/mods/
+**/config/
+**/world/
+eula.txt
+
+# Secrets and local tooling
 .env
+.env.*
+!.env.example
+
+# Installer output
+*.jar.log
+
+# Python cache
+__pycache__/
+*.pyc

@@ -1,0 +1,161 @@
+// One child project per NeoForge row in gradle/targets.properties.
+// The child projects live under neoforge/targets/ and share neoforge/src/main.
+
+subprojects { targetProject ->
+    def target = rootProject.ext.targets[targetProject.name]
+    if (target == null || target.loader != 'neoforge') {
+        return
+    }
+
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    def neoModId = rootProject.findProperty('mod_id').replace('-', '_')
+    def modernMetadata = target.minecraft.startsWith('26.')
+
+    group = rootProject.findProperty('maven_group')
+    version = "${rootProject.findProperty('mod_version')}+mc${target.minecraft}"
+
+    base {
+        archivesName = "${rootProject.findProperty('mod_artifact')}-neoforge"
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = [rootProject.file('neoforge/src/main/java')]
+                // Code both loaders share byte for byte lives in one place. A directory that does
+                // not exist is simply not added, so a starter with nothing to share is unaffected.
+                if (rootProject.file('common/src/main/java').exists()) {
+                    srcDirs += rootProject.file('common/src/main/java')
+                }
+                // The entrypoint is the one file that imports NeoForge's API, and its keybind API
+                // changed between 1.21.1 and everything after. Each variant lives in its own
+                // directory, named per row in targets.properties, so no row sees two copies.
+                if (target.entrypoint) {
+                    def entrypointJava = rootProject.file("neoforge/src/entrypoint/${target.entrypoint}/java")
+                    if (entrypointJava.isDirectory()) {
+                        srcDirs += entrypointJava
+                    }
+                }
+                // A row can name an API-era directory in targets.properties when several rows
+                // need the same shim; nothing is added when the field is absent.
+                if (target.compat) {
+                    def compatJava = rootProject.file("common/src/compat/${target.compat}/java")
+                    if (compatJava.isDirectory()) {
+                        srcDirs += compatJava
+                    }
+                }
+                def targetJava = rootProject.file("neoforge/src/targets/${targetProject.name}/java")
+                if (targetJava.exists()) {
+                    srcDirs += targetJava
+                }
+            }
+            resources {
+                srcDirs = [rootProject.file('neoforge/src/main/resources')]
+                if (rootProject.file('common/src/main/resources').exists()) {
+                    srcDirs += rootProject.file('common/src/main/resources')
+                }
+                def targetResources = rootProject.file("neoforge/src/targets/${targetProject.name}/resources")
+                if (targetResources.exists()) {
+                    srcDirs += targetResources
+                }
+            }
+        }
+    }
+
+    // Fabric spells a both-sided mod '*', NeoForge spells it BOTH; the row spells it 'both'.
+    def modSide = [server: 'SERVER', client: 'CLIENT', both: 'BOTH'][target.environment] ?: 'SERVER'
+
+    // NeoForge metadata has two eras: 1.21.x declares the mod loader and uses logoFile, 26.x
+    // omits the loader header and uses iconFile.
+    def loaderHeader = modernMetadata ? '' : 'modLoader="javafml"\nloaderVersion="[1,)"'
+    def iconField = modernMetadata ? 'iconFile' : 'logoFile'
+
+    // A listed mixin that is not on the classpath is a fatal mixin error, so the config is
+    // built from the row's own list rather than from one shared array.
+    def clientMixins = (target.mixins ?: '').split(',').collect { it.trim() }.findAll { it }
+            .collect { "\"${it}\"" }.join(',\n    ')
+
+    neoForge {
+        version = target.neoVersion
+
+        runs {
+            server {
+                server()
+                programArgument '--nogui'
+            }
+            // Only client rows are ever launched this way; scripts/smoke-all.py uses it for a
+            // mod whose classes cannot load on a dedicated server.
+            if (target.environment == 'client') {
+                client {
+                    client()
+                }
+            }
+        }
+
+        mods {
+            "${neoModId}" {
+                sourceSet(sourceSets.main)
+            }
+        }
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(target.java as int)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = target.java as int
+    }
+
+    processResources {
+        inputs.property 'version', project.version
+        inputs.property 'mod_id', neoModId
+        inputs.property 'mod_name', rootProject.findProperty('mod_name')
+        inputs.property 'mod_description', rootProject.findProperty('mod_description')
+        inputs.property 'mod_author', rootProject.findProperty('mod_author')
+        inputs.property 'mod_license', rootProject.findProperty('mod_license')
+        inputs.property 'mod_package', rootProject.findProperty('mod_package')
+        inputs.property 'neo_version', target.neoVersion
+        inputs.property 'minecraft_range', target.minecraftRange
+        inputs.property 'mod_side', modSide
+        inputs.property 'loader_header', loaderHeader
+        inputs.property 'icon_field', iconField
+        inputs.property 'mixin_level', target.mixinLevel
+        inputs.property 'client_mixins', clientMixins
+
+        filesMatching('META-INF/neoforge.mods.toml') {
+            expand(
+                    version         : project.version,
+                    mod_id          : neoModId,
+                    mod_name        : rootProject.findProperty('mod_name'),
+                    mod_description : rootProject.findProperty('mod_description'),
+                    mod_author      : rootProject.findProperty('mod_author'),
+                    mod_license     : rootProject.findProperty('mod_license'),
+                    mod_package     : rootProject.findProperty('mod_package'),
+                    neo_version     : target.neoVersion,
+                    minecraft_range : target.minecraftRange,
+                    mod_side        : modSide,
+                    loader_header   : loaderHeader,
+                    icon_field      : iconField,
+            )
+        }
+
+        filesMatching('crosshair-bobbing-continued.mixins.json') {
+            expand(
+                    mixinLevel   : target.mixinLevel,
+                    client_mixins: clientMixins,
+            )
+        }
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${base.archivesName.get()}" }
+        }
+    }
+}

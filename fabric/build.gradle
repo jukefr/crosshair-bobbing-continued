@@ -1,0 +1,161 @@
+// One child project per Fabric row in gradle/targets.properties.
+// The child projects live under fabric/targets/ and share fabric/src/main.
+
+subprojects { targetProject ->
+    def target = rootProject.ext.targets[targetProject.name]
+    if (target == null || target.loader != 'fabric') {
+        return
+    }
+
+    apply plugin: 'java'
+    apply plugin: target.remap == 'true' ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+    group = rootProject.findProperty('maven_group')
+    version = "${rootProject.findProperty('mod_version')}+mc${target.minecraft}"
+
+    base {
+        archivesName = "${rootProject.findProperty('mod_artifact')}-fabric"
+    }
+
+    // A listed mixin that is not on the classpath is a fatal mixin error, so the config is
+    // built from the row's own list rather than from one shared array.
+    def clientMixins = (target.mixins ?: '').split(',').collect { it.trim() }.findAll { it }
+            .collect { "\"${it}\"" }.join(',\n    ')
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = [rootProject.file('fabric/src/main/java')]
+                // Code both loaders share byte for byte lives in one place. A directory that does
+                // not exist is simply not added, so a starter with nothing to share is unaffected.
+                if (rootProject.file('common/src/main/java').exists()) {
+                    srcDirs += rootProject.file('common/src/main/java')
+                }
+                // The entrypoint is the one file that imports Fabric's API, and its keybind API
+                // changed between 1.21.1, 1.21.11 and 26.x. Each variant therefore lives in its own
+                // directory, named per row in targets.properties, so no row ever sees two copies of
+                // the same class.
+                if (target.entrypoint) {
+                    def entrypointJava = rootProject.file("fabric/src/entrypoint/${target.entrypoint}/java")
+                    if (entrypointJava.isDirectory()) {
+                        srcDirs += entrypointJava
+                    }
+                }
+                // A row can name an API-era directory in targets.properties when several rows
+                // need the same shim; nothing is added when the field is absent.
+                if (target.compat) {
+                    def compatJava = rootProject.file("common/src/compat/${target.compat}/java")
+                    if (compatJava.isDirectory()) {
+                        srcDirs += compatJava
+                    }
+                }
+                def targetJava = rootProject.file("fabric/src/targets/${targetProject.name}/java")
+                if (targetJava.exists()) {
+                    srcDirs += targetJava
+                }
+            }
+            resources {
+                srcDirs = [rootProject.file('fabric/src/main/resources')]
+                if (rootProject.file('common/src/main/resources').exists()) {
+                    srcDirs += rootProject.file('common/src/main/resources')
+                }
+                def targetResources = rootProject.file("fabric/src/targets/${targetProject.name}/resources")
+                if (targetResources.exists()) {
+                    srcDirs += targetResources
+                }
+            }
+        }
+    }
+
+    // Only client rows are ever launched this way; scripts/smoke-all.py uses it for a mod whose
+    // classes cannot load on a dedicated server. Both runs are declared so the task names are
+    // stable whichever environment the row is.
+    loom {
+        runs {
+            server {
+                server()
+            }
+            client {
+                client()
+            }
+        }
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${target.minecraft}"
+        if (target.mappings == 'mojang') {
+            mappings loom.officialMojangMappings()
+        }
+
+        if (target.remap == 'true') {
+            // 1.21.x is obfuscated: Loom remaps the mod and its dependencies.
+            modImplementation "net.fabricmc:fabric-loader:${target.loaderVersion}"
+            modImplementation "net.fabricmc.fabric-api:fabric-api:${target.apiVersion}"
+        } else {
+            // 26.x ships unobfuscated: use plain implementation and no mappings.
+            implementation "net.fabricmc:fabric-loader:${target.loaderVersion}"
+            implementation "net.fabricmc.fabric-api:fabric-api:${target.apiVersion}"
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = target.java as int
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(target.java as int)
+        }
+        sourceCompatibility = JavaVersion.toVersion(target.java)
+        targetCompatibility = JavaVersion.toVersion(target.java)
+        withSourcesJar()
+    }
+
+    processResources {
+        inputs.property 'version', project.version
+        inputs.property 'mod_id', rootProject.findProperty('mod_id')
+        inputs.property 'mod_name', rootProject.findProperty('mod_name')
+        inputs.property 'mod_description', rootProject.findProperty('mod_description')
+        inputs.property 'mod_author', rootProject.findProperty('mod_author')
+        inputs.property 'mod_license', rootProject.findProperty('mod_license')
+        inputs.property 'mod_package', rootProject.findProperty('mod_package')
+        inputs.property 'loader_version', target.loaderVersion
+        inputs.property 'minecraft_version', target.minecraft
+        inputs.property 'minecraft_range', target.minecraftRange
+        inputs.property 'java_version', target.java
+        inputs.property 'environment', target.environment
+        inputs.property 'mixin_level', target.mixinLevel
+        inputs.property 'client_mixins', clientMixins
+
+        filesMatching('fabric.mod.json') {
+            expand(
+                    version          : project.version,
+                    mod_id           : rootProject.findProperty('mod_id'),
+                    mod_name         : rootProject.findProperty('mod_name'),
+                    mod_description  : rootProject.findProperty('mod_description'),
+                    mod_author       : rootProject.findProperty('mod_author'),
+                    mod_license      : rootProject.findProperty('mod_license'),
+                    mod_package      : rootProject.findProperty('mod_package'),
+                    loader_version   : target.loaderVersion,
+                    minecraft_version: target.minecraft,
+                    minecraft_range  : target.minecraftRange,
+                    java_version     : target.java,
+                    environment      : target.environment == 'both' ? '*' : target.environment,
+            )
+        }
+
+        filesMatching('crosshair-bobbing-continued.mixins.json') {
+            expand(
+                    mixinLevel   : target.mixinLevel,
+                    client_mixins: clientMixins,
+            )
+        }
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${base.archivesName.get()}" }
+        }
+    }
+}

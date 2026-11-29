@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "jukefr"
+  ],
+  "contributors": [
+    "Krash220"
+  ],
+  "contact": {
+    "homepage": "https://github.com/jukefr/crosshair-bobbing-continued",
+    "sources": "https://github.com/jukefr/crosshair-bobbing-continued",
+    "issues": "https://github.com/jukefr/crosshair-bobbing-continued/issues"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/crosshair-bobbing-continued/icon.png",
+  "environment": "${environment}",
+  "entrypoints": {
+    "client": [
+      "fr.juke.crosshairbobbing.CrosshairBobbingContinued"
+    ]
+  },
+  "mixins": [
+    "crosshair-bobbing-continued.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "java": ">=${java_version}",
+    "minecraft": "${minecraft_range}",
+    "fabric-api": "*"
+  }
+}

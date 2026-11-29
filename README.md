@@ -43,12 +43,23 @@ It is a **client-side** mod. You do not need it on the server, and it does not c
 
 ## Supported versions
 
-| Loader | Minecraft versions |
-|---|---|
-| Fabric | 1.21.1, 1.21.11, 26.1–26.1.2, 26.2–26.3 |
-| NeoForge | 1.21.1, 1.21.11, 26.1.2, 26.2–26.3 |
+Every supported combination is a separate build. Pick the jar that matches your loader and
+Minecraft version exactly:
 
-NeoForge publishes 26.1.2, not 26.1 or 26.1.1; the 26.2–26.3 jar covers both 26.2 and 26.3.
+| Loader | Minecraft | Jar |
+|---|---|---|
+| Fabric | 1.21.1 | `crosshair-bobbing-continued-fabric-<version>+mc1.21.1.jar` |
+| Fabric | 1.21.11 | `crosshair-bobbing-continued-fabric-<version>+mc1.21.11.jar` |
+| Fabric | 26.1 – 26.1.2 | `crosshair-bobbing-continued-fabric-<version>+mc26.1.2.jar` |
+| Fabric | 26.2 – 26.3 | `crosshair-bobbing-continued-fabric-<version>+mc26.3.jar` |
+| NeoForge | 1.21.1 | `crosshair-bobbing-continued-neoforge-<version>+mc1.21.1.jar` |
+| NeoForge | 1.21.11 | `crosshair-bobbing-continued-neoforge-<version>+mc1.21.11.jar` |
+| NeoForge | 26.1 – 26.1.2 | `crosshair-bobbing-continued-neoforge-<version>+mc26.1.2.jar` |
+| NeoForge | 26.2 – 26.3 | `crosshair-bobbing-continued-neoforge-<version>+mc26.3.jar` |
+
+NeoForge publishes 26.1.2, not 26.1 or 26.1.1, so the NeoForge 26.1 jar is built against 26.1.2
+and covers 26.1 and 26.1.1 as well. The 26.2–26.3 jar covers both 26.2 and 26.3. Each jar states
+the Minecraft versions it accepts in its own metadata; the game refuses one that does not match.
 
 These versions cover the large majority of active Fabric and NeoForge players. Older versions are
 not included.
@@ -88,6 +99,52 @@ The config is created at `config/crosshair-bobbing-continued.json` the first tim
 
 Edit the file and restart the game to apply changes. The **B** key toggles `enabled` immediately
 and saves the file for you.
+
+## Building from source
+
+The repository builds every version from one source tree. Each supported loader and Minecraft
+release is a **row** in `gradle/targets.properties`, and one Gradle run produces one installable
+jar per row:
+
+```bash
+# every row, which is what a release does
+./gradlew clean build
+
+# a single row
+./gradlew :fabric:fabric-26_3:build
+./gradlew :neoforge:neoforge-1_21_1:build
+```
+
+Gradle must run on JDK 25 (Loom 1.19.4 requires it); each row's own toolchain then compiles to the
+Java release its game uses — 21 on the 1.21.x rows, 25 on the 26.x rows. The jars land in
+`<loader>/targets/<row>/build/libs/`; the `-sources.jar` next to them is the source archive, not an
+installable mod.
+
+The code is layered so that only the pieces that really differ are duplicated:
+
+- `common/src/main` — the animation maths, the config, the mixin pair both loaders share.
+- `common/src/compat/<era>` — one small shim per Minecraft API generation (1.21.1, 1.21.11,
+  26.1.2, 26.3), holding the HUD mixin and the calls that changed between those releases.
+- `<loader>/src/main` — the loader-specific config directory lookup.
+- `<loader>/src/entrypoint/<variant>` — the loader entrypoint, one variant per keybind API.
+
+Every row is a client, so the mod is only ever tested by launching a client:
+
+```bash
+python3 scripts/smoke-all.py --work-dir ~/.cache/mod-smoke/crosshair-bobbing --client-timeout 900
+```
+
+The script starts each row's client under `xvfb-run`, waits for the mod's load line, keeps reading
+the log for a moment afterwards, and fails on a mixin error or a crash. A client has no clean exit
+we can trigger from outside, so the exit code is whatever the terminated run produced: read the
+`PASS`/`FAIL` line, not the code.
+
+### Status of the old branches
+
+This repository used to carry one branch per Minecraft version (`1.21.1`, `1.21.11`, `26.1.2`,
+`main`, plus a `neoforge-*` branch for each). Those branches and their release tags are still in
+git as the record of how each port was tested, but they are history: the source of truth is the
+single tree on `main` and the matrix in `gradle/targets.properties`.
 
 ## Why a Continued version?
 
