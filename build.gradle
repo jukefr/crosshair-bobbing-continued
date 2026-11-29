@@ -22,10 +22,12 @@ targetProperties.getProperty('targets').split(',').collect { it.trim() }.findAll
             neoVersion    : targetProperties.getProperty("${id}.neoVersion"),
             minecraftRange: targetProperties.getProperty("${id}.minecraftRange"),
             compat        : targetProperties.getProperty("${id}.compat"),
-            // Which entrypoint variant directory this row compiles (`<loader>/src/entrypoint/<v>`).
-            // The loader entrypoint is the only file allowed to import Fabric or NeoForge APIs and
-            // its keybind API changed twice, so it is never in a directory every row compiles.
-            entrypoint    : targetProperties.getProperty("${id}.entrypoint"),
+            // Extra source roots for this row alone: the loader entrypoint is the only file that
+            // imports Fabric or NeoForge APIs and its keybind API changed twice, so each variant
+            // lives in its own root and a row names exactly one. javac reads one flat list, so a
+            // variant cannot shadow `src/main` — putting two variants in will not compile.
+            sources       : (targetProperties.getProperty("${id}.sources", '') ?: '')
+                    .split(',').collect { it.trim() }.findAll { it },
             // The mixin compatibilityLevel for this row. It cannot be derived from the compat era
             // (1.21.11 and 26.1.2 differ in Java level but not in the keybind API), so the row
             // states it. Mixin refuses class files newer than this level.

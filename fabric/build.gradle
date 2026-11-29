@@ -31,14 +31,13 @@ subprojects { targetProject ->
                 if (rootProject.file('common/src/main/java').exists()) {
                     srcDirs += rootProject.file('common/src/main/java')
                 }
-                // The entrypoint is the one file that imports Fabric's API, and its keybind API
-                // changed between 1.21.1, 1.21.11 and 26.x. Each variant therefore lives in its own
-                // directory, named per row in targets.properties, so no row ever sees two copies of
-                // the same class.
-                if (target.entrypoint) {
-                    def entrypointJava = rootProject.file("fabric/src/entrypoint/${target.entrypoint}/java")
-                    if (entrypointJava.isDirectory()) {
-                        srcDirs += entrypointJava
+                // A row names its own extra source roots in targets.properties; the entrypoint
+                // variants live under <loader>/src/entrypoint/<variant>. Nothing here shadows
+                // src/main: two files declaring one class is a duplicate-class error.
+                target.sources.each { root ->
+                    def extra = rootProject.file("${root}/java")
+                    if (extra.isDirectory()) {
+                        srcDirs += extra
                     }
                 }
                 // A row can name an API-era directory in targets.properties when several rows
@@ -62,6 +61,12 @@ subprojects { targetProject ->
                 def targetResources = rootProject.file("fabric/src/targets/${targetProject.name}/resources")
                 if (targetResources.exists()) {
                     srcDirs += targetResources
+                }
+                target.sources.each { root ->
+                    def extra = rootProject.file("${root}/resources")
+                    if (extra.isDirectory()) {
+                        srcDirs += extra
+                    }
                 }
             }
         }

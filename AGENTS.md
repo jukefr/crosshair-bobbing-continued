@@ -163,8 +163,8 @@ dependency per project. Every child project's source set is the sum of up to fiv
 1. `common/src/main` — code identical on both loaders.
 2. `<loader>/src/main` — loader-only code that every row of that loader compiles (today only
    `util/Paths.java`).
-3. `<loader>/src/entrypoint/<variant>` — the loader entrypoint, one variant per keybind API, chosen
-   by the row's `entrypoint` field.
+3. `<loader>/src/entrypoint/<variant>` — the loader entrypoint, one variant per keybind API, named
+   by the row's `sources` field (`sources=fabric/src/entrypoint/26_x`).
 4. `common/src/compat/<era>` — the API-era shim, chosen by the row's `compat` field.
 5. `<loader>/src/targets/<row>` — a true overlay for exactly one row; nothing needs one today.
 
@@ -172,8 +172,8 @@ Anything identical in both loaders belongs in `common/`; a second copy of a shar
 the layout, not a per-loader difference. The `26_x` Fabric entrypoint serves two rows and the
 `1_21_11_plus` NeoForge entrypoint serves three, which is why they are not per-row copies.
 
-These directories are **not** an override chain, whatever the starter README says: javac sees one
-flat list of source files, so a row must never get the same fully qualified class from two of them
+These directories are **not** an override chain: javac sees one flat list of source files, so a row
+must never get the same fully qualified class from two of them
 (`error: duplicate class`, which is exactly what happens if an entrypoint is put in `<loader>/src/main`
 and a per-row directory at the same time). A variant directory is therefore selected, never shadowed.
 
@@ -186,7 +186,7 @@ move the difference behind `Compat` instead.
 |---|---|
 | Loader entrypoint (`ClientModInitializer` vs `@Mod`) | `fabric/src/entrypoint/<variant>/java/fr/juke/crosshairbobbing/CrosshairBobbingContinued.java`, `neoforge/src/entrypoint/<variant>/java/fr/juke/crosshairbobbing/CrosshairBobbingContinued.java` |
 | Keybind API by era | Fabric `1_21_1` (`KeyBindingHelper` + string category), `1_21_11` (`KeyBindingHelper` + `KeyMapping.Category`), `26_x` (`KeyMappingHelper`); NeoForge `1_21_1` (string category, no `registerCategory`), `1_21_11_plus` (`KeyMapping.Category` + `registerCategory`) |
-| Which entrypoint a row compiles | `entrypoint` field in `gradle/targets.properties` |
+| Which entrypoint a row compiles | `sources` field in `gradle/targets.properties` |
 | Config directory lookup | `fabric/src/main/java/fr/juke/crosshairbobbing/util/Paths.java` (`FabricLoader#getConfigDir`), `neoforge/src/main/java/fr/juke/crosshairbobbing/util/Paths.java` (`FMLPaths.CONFIGDIR`) |
 | Player-state API shim | `common/src/compat/<era>/java/fr/juke/crosshairbobbing/Compat.java` |
 | Crosshair draw mixin | `common/src/compat/<era>/java/fr/juke/crosshairbobbing/mixin/{GuiMixin,HudMixin}.java` |
@@ -438,6 +438,6 @@ All project icons follow the shared family documented in [ICON.md](ICON.md):
 - **A listed mixin must be reachable from the row's sources.** The era directory is what supplies
   `GuiMixin`/`HudMixin`; do not move them to `common/src/main`.
 - **Same FQN twice is a compile error.** Never put an entrypoint in both `<loader>/src/main` and an
-  entrypoint variant directory; a variant is selected by the row's `entrypoint` field, not shadowed.
+  entrypoint variant directory; a variant is selected by the row's `sources` field, not shadowed.
 - **GPL.** Never relicense this repository or copy code from an incompatible mod into it.
 - **`.env` and `run/` are gitignored.** Keep them out of commits.
