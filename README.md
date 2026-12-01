@@ -5,6 +5,7 @@
 [![Modrinth](https://img.shields.io/modrinth/dt/crosshair-bobbing-continued?style=flat-square&logo=modrinth&label=Modrinth)](https://modrinth.com/mod/crosshair-bobbing-continued)
 [![GitHub release](https://img.shields.io/github/v/release/jukefr/crosshair-bobbing-continued?style=flat-square&logo=github)](https://github.com/jukefr/crosshair-bobbing-continued/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-blue?style=flat-square)](https://github.com/jukefr/crosshair-bobbing-continued/blob/main/LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/cmoswipe)
 
 Crosshair Bobbing Continued is a maintained continuation of **Crosshair Bobbing** by Krash220.
 Vanilla Minecraft keeps the crosshair pinned to the centre of the screen while the camera bobs,
@@ -153,6 +154,14 @@ downloads. This project keeps the same behaviour and ideas, adds configuration, 
 effect to current Minecraft versions. It is not a drop-in jar replacement: the code was rebuilt
 against modern Minecraft and does not use the original project's custom loader.
 
+## Links
+
+- [Modrinth](https://modrinth.com/mod/crosshair-bobbing-continued)
+- [GitHub Releases](https://github.com/jukefr/crosshair-bobbing-continued/releases)
+- [Source code](https://github.com/jukefr/crosshair-bobbing-continued)
+- [Issues](https://github.com/jukefr/crosshair-bobbing-continued/issues)
+- [Support on Ko-fi](https://ko-fi.com/cmoswipe)
+
 ## Credits and license
 
 - Original mod: [Crosshair Bobbing](https://modrinth.com/mod/xbob) by **Krash220**
@@ -160,6 +169,7 @@ against modern Minecraft and does not use the original project's custom loader.
 - Continued port and maintenance: **jukefr**.
 
 Because the original is licensed under **GPL-3.0-only**, this project is also licensed under
-**GPL-3.0-only**. The full license is in [LICENSE](LICENSE), and the source is published in this
-repository. If you redistribute a modified build, you must keep the same license and publish the
-source.
+**GPL-3.0-only**. The full license is in
+[LICENSE](https://github.com/jukefr/crosshair-bobbing-continued/blob/main/LICENSE), and the source
+is published in this repository. If you redistribute a modified build, you must keep the same
+license and publish the source.
