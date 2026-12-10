@@ -53,10 +53,12 @@ Minecraft version exactly:
 | Fabric | 1.21.11 | `crosshair-bobbing-continued-fabric-<version>+mc1.21.11.jar` |
 | Fabric | 26.1 – 26.1.2 | `crosshair-bobbing-continued-fabric-<version>+mc26.1.2.jar` |
 | Fabric | 26.2 – 26.3 | `crosshair-bobbing-continued-fabric-<version>+mc26.3.jar` |
+| Fabric | 26.4 | `crosshair-bobbing-continued-fabric-<version>+mc26.4.jar` |
 | NeoForge | 1.21.1 | `crosshair-bobbing-continued-neoforge-<version>+mc1.21.1.jar` |
 | NeoForge | 1.21.11 | `crosshair-bobbing-continued-neoforge-<version>+mc1.21.11.jar` |
 | NeoForge | 26.1 – 26.1.2 | `crosshair-bobbing-continued-neoforge-<version>+mc26.1.2.jar` |
 | NeoForge | 26.2 – 26.3 | `crosshair-bobbing-continued-neoforge-<version>+mc26.3.jar` |
+| NeoForge | 26.4 | `crosshair-bobbing-continued-neoforge-<version>+mc26.4.jar` |
 
 NeoForge publishes 26.1.2, not 26.1 or 26.1.1, so the NeoForge 26.1 jar is built against 26.1.2
 and covers 26.1 and 26.1.1 as well. The 26.2–26.3 jar covers both 26.2 and 26.3. Each jar states
@@ -112,11 +114,11 @@ jar per row:
 ./gradlew clean build
 
 # a single row
-./gradlew :fabric:fabric-26_3:build
+./gradlew :fabric:fabric-26_4:build
 ./gradlew :neoforge:neoforge-1_21_1:build
 ```
 
-Gradle must run on JDK 25 (Loom 1.19.4 requires it); each row's own toolchain then compiles to the
+Gradle must run on JDK 25 (Loom 1.19.7 requires it); each row's own toolchain then compiles to the
 Java release its game uses — 21 on the 1.21.x rows, 25 on the 26.x rows. The jars land in
 `<loader>/targets/<row>/build/libs/`; the `-sources.jar` next to them is the source archive, not an
 installable mod.
@@ -125,7 +127,7 @@ The code is layered so that only the pieces that really differ are duplicated:
 
 - `common/src/main` — the animation maths, the config, the mixin pair both loaders share.
 - `common/src/compat/<era>` — one small shim per Minecraft API generation (1.21.1, 1.21.11,
-  26.1.2, 26.3), holding the HUD mixin and the calls that changed between those releases.
+  26.1.2, 26.3, 26.4), holding the HUD mixin and the calls that changed between those releases.
 - `<loader>/src/main` — the loader-specific config directory lookup.
 - `<loader>/src/entrypoint/<variant>` — the loader entrypoint, one variant per keybind API.
 
